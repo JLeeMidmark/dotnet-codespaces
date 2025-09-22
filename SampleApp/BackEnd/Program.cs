@@ -46,9 +46,48 @@ app.MapGet("/weatherforecast", () =>
 })
 .WithName("GetWeatherForecast");
 
+
+app.MapGet("/WeatherForecastByCity/{city}", (string city) =>
+{
+    var forecast = Enumerable.Range(1, 5).Select(index =>
+        new WeatherForecastByCity(
+            city,
+            DateOnly.FromDateTime(DateTime.Now.AddDays(index)),
+            Random.Shared.Next(-20, 55),
+            summaries[Random.Shared.Next(summaries.Length)]
+        ))
+        .ToArray();
+    return forecast;
+})
+.WithName("GetWeatherForecastByCity");
+
 app.Run();
 
+/// <summary>
+/// Represents a weather forecast for a specific date.
+/// </summary>
+/// <param name="Date">The date of the weather forecast.</param>
+/// <param name="TemperatureC">The temperature in degrees Celsius.</param>
+/// <param name="Summary">A summary description of the weather.</param>
+/// <remarks>
+/// Provides a computed property <see cref="TemperatureF"/> to get the temperature in degrees Fahrenheit.
+/// </remarks>
 internal record WeatherForecast(DateOnly Date, int TemperatureC, string? Summary)
+{
+    public int TemperatureF => 32 + (int)(TemperatureC / 0.5556);
+}
+
+/// <summary>
+/// Represents a weather forecast for a specific city and date.
+/// </summary>
+/// <param name="City">The name of the city.</param>
+/// <param name="Date">The date of the weather forecast.</param>
+/// <param name="TemperatureC">The temperature in degrees Celsius.</param>
+/// <param name="Summary">A summary description of the weather.</param>
+/// <remarks>
+/// Provides a computed property <see cref="TemperatureF"/> to get the temperature in degrees Fahrenheit.
+/// </remarks>
+internal record WeatherForecastByCity(string City, DateOnly Date, int TemperatureC, string? Summary)
 {
     public int TemperatureF => 32 + (int)(TemperatureC / 0.5556);
 }
